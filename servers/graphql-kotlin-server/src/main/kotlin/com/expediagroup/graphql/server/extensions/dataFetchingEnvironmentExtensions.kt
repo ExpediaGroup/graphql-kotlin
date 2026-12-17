@@ -23,6 +23,7 @@ import com.expediagroup.graphql.generator.extensions.getOrElse
 import com.expediagroup.graphql.generator.extensions.getOrThrow
 import com.expediagroup.graphql.server.exception.MissingDataLoaderException
 import graphql.schema.DataFetchingEnvironment
+import java.util.Collections
 import java.util.concurrent.CompletableFuture
 
 /**
@@ -39,7 +40,7 @@ fun <K : Any, V> DataFetchingEnvironment.getValueFromDataLoader(dataLoaderName: 
 */
 fun <K : Any, V> DataFetchingEnvironment.getValuesFromDataLoader(dataLoaderName: String, keys: List<K>): CompletableFuture<List<V>> {
     val loader = getDataLoader<K, V>(dataLoaderName) ?: throw MissingDataLoaderException(dataLoaderName)
-    return loader.loadMany(keys, listOf(this.graphQlContext))
+    return loader.loadMany(keys, Collections.nCopies<Any>(keys.size, graphQlContext))
 }
 
 /**

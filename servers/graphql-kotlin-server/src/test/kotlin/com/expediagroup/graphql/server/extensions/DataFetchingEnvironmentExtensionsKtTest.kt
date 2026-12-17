@@ -17,6 +17,7 @@
 package com.expediagroup.graphql.server.extensions
 
 import com.expediagroup.graphql.server.exception.MissingDataLoaderException
+import graphql.GraphQLContext
 import graphql.schema.DataFetchingEnvironment
 import io.mockk.every
 import io.mockk.mockk
@@ -43,17 +44,18 @@ class DataFetchingEnvironmentExtensionsKtTest {
 
     @Test
     fun `getting values from a dataloader based on a list of keys`() {
+        val context = mockk<GraphQLContext>()
+        val keys = listOf("bar", "baz")
         val dataFetchingEnvironment = mockk<DataFetchingEnvironment> {
-            every { graphQlContext } returns mockk()
+            every { graphQlContext } returns context
             every { getDataLoader<String, String>("foo") } returns mockk {
-                every { loadMany(listOf("bar"), any()) } returns CompletableFuture.completedFuture(listOf("123"))
+                every { loadMany(keys, listOf(context, context)) } returns CompletableFuture.completedFuture(listOf("123", "456"))
             }
         }
 
-        val result: CompletableFuture<List<String>> = dataFetchingEnvironment.getValuesFromDataLoader("foo", listOf("bar"))
+        val result: CompletableFuture<List<String>> = dataFetchingEnvironment.getValuesFromDataLoader("foo", keys)
 
-        assertEquals(1, result.get().size)
-        assertEquals("123", result.get().first())
+        assertEquals(listOf("123", "456"), result.get())
     }
 
     @Test
