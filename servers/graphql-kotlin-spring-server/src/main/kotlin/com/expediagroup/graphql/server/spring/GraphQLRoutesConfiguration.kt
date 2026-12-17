@@ -45,13 +45,13 @@ class GraphQLRoutesConfiguration(
 
         (isEndpointRequest and isNotWebSocketRequest).invoke { serverRequest ->
             try {
-                val graphQLResponse = graphQLServer.execute(serverRequest)
                 val acceptMediaType = serverRequest
                     .headers()
                     .accept()
                     .find { it != MediaType.ALL && it.includes(MediaType.APPLICATION_GRAPHQL_RESPONSE) }
                     ?.let { MediaType.APPLICATION_GRAPHQL_RESPONSE }
                     ?: MediaType.APPLICATION_JSON
+                val graphQLResponse = graphQLServer.execute(serverRequest)
                 if (graphQLResponse != null) {
                     ok().contentType(acceptMediaType).bodyValueAndAwait(graphQLResponse)
                 } else {
