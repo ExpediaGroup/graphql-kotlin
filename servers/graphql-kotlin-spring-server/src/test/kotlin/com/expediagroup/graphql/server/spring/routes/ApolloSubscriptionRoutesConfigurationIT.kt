@@ -136,6 +136,7 @@ class ApolloSubscriptionRoutesConfigurationIT(
                 .thenMany(
                     session.receive()
                         .map { objectMapper.readValue<ApolloSubscriptionOperationMessage>(it.payloadAsText) }
+                        .takeUntil { it.type == ServerMessages.GQL_COMPLETE.type }
                         .doOnNext {
                             if (it.type == ServerMessages.GQL_DATA.type) {
                                 val data = objectMapper.writeValueAsString(it.payload)

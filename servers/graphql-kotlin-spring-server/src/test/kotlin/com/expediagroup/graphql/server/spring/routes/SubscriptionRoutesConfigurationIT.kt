@@ -140,6 +140,7 @@ class SubscriptionRoutesConfigurationIT(
             session.send(clientMessages)
                 .thenMany(session.receive())
                 .map { objectMapper.readValue<GraphQLSubscriptionMessage>(it.payloadAsText) }
+                .takeUntil { it is SubscriptionMessageComplete }
                 .doOnNext { msg ->
                     if (connectionAcked && msg is SubscriptionMessageNext) {
                         dataOutput.next(msg.payload)
