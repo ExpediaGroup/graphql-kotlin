@@ -21,6 +21,7 @@ import com.expediagroup.graphql.generator.exceptions.InvalidGraphQLNameException
 import kotlin.reflect.KClass
 
 internal val validGraphQLNameRegex = Regex("[_A-Za-z][_0-9A-Za-z]*")
+private val reservedEnumValues = setOf("true", "false", "null")
 
 /**
  * Throws an exception if passed in name is not a valid GraphQL name.
@@ -35,7 +36,7 @@ internal fun validateGraphQLName(name: String, kClass: KClass<*>) {
  * Throws an exception if passed in enum value is not a valid GraphQL name.
  */
 internal fun validateGraphQLEnumValue(enumValue: String, enumKClass: KClass<*>) {
-    if (!enumValue.matches(validGraphQLNameRegex)) {
+    if (!enumValue.matches(validGraphQLNameRegex) || enumValue in reservedEnumValues) {
         throw InvalidGraphQLEnumValueException(enumKClass, enumValue)
     }
 }
