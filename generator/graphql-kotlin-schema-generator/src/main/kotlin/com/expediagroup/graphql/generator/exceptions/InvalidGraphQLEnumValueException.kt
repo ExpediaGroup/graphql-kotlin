@@ -19,7 +19,7 @@ package com.expediagroup.graphql.generator.exceptions
 import kotlin.reflect.KClass
 
 /**
- * Thrown when Enum value contains non-alphanumeric ASCII or underscore characters.
+ * Thrown when an enum value has an invalid GraphQL name or uses a reserved literal.
  */
 class InvalidGraphQLEnumValueException(kClass: KClass<*>, name: String) :
-    GraphQLKotlinException("The enum $kClass specifies invalid GraphQL $name enum value, only alphanumeric ASCII characters with underscores are allowed")
+    GraphQLKotlinException("The enum $kClass specifies invalid GraphQL enum value $name. Expected a GraphQL name other than true, false or null.")

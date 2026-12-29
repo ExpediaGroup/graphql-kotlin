@@ -151,6 +151,23 @@ class GenerateEnumTest : TypeTestHelper() {
         }
     }
 
+    enum class ReservedEnumValue {
+        @GraphQLName("true")
+        TRUE
+    }
+
+    enum class FalseValue { `false` }
+    enum class NullValue { `null` }
+
+    @Test
+    fun `Enum generation rejects literal names including custom names`() {
+        listOf(ReservedEnumValue::class, FalseValue::class, NullValue::class).forEach { enumClass ->
+            assertFailsWith<InvalidGraphQLEnumValueException> {
+                generateEnum(generator, enumClass)
+            }
+        }
+    }
+
     @Test
     fun `Enum generation will fail if it has invalid value`() {
         assertFailsWith<InvalidGraphQLEnumValueException> {
